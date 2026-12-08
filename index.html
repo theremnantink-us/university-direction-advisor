@@ -3,32 +3,132 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Выбор направления обучения</title>
-  <style>
-    body { margin: 0; font: 17px/1.55 system-ui, sans-serif; background: #f4f7f4; color: #17241e; }
-    main { max-width: 650px; margin: 44px auto; padding: 28px; }
-    h1 { line-height: 1.15; }
-    fieldset { border: 1px solid #bcc8c1; border-radius: 8px; padding: 16px; }
-    label { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; align-items: center; }
-    select, button { font: inherit; }
-    select { min-width: 75px; padding: 5px; }
-    button { padding: 9px 16px; margin-top: 16px; background: #245c43; color: white; border: 0; border-radius: 6px; cursor: pointer; }
-    li { padding: 4px 0; }
-    @media (max-width: 440px) { main { margin-top: 10px; padding: 18px; } }
-  </style>
+  <meta name="color-scheme" content="light">
+  <title>Ориентир — выбор направления обучения</title>
+  <link rel="stylesheet" href="styles.css">
   <script src="model.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
-<main>
-  <h1>Выбор направления обучения</h1>
-  <p>Оцени интерес к четырём видам деятельности. Шкала начинается с 0 — «не интересует» и заканчивается 4 — «очень интересно».</p>
-  <form id="questionnaire">
-    <fieldset id="interests"><legend>Интересы</legend></fieldset>
-    <button type="submit">Сравнить направления</button>
-  </form>
-  <section id="result" aria-live="polite"></section>
-  <p>Учебный пример. Каталог показывает общие профили направлений.</p>
-</main>
+  <a class="skip-link" href="#main">К основному содержанию</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#questionnaire-view" data-view="questionnaire-view">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>Ориентир</span>
+      </a>
+      <nav class="navigation" aria-label="Разделы">
+        <button type="button" data-view="questionnaire-view" aria-current="page">Анкета</button>
+        <button type="button" data-view="results-view" id="results-navigation" hidden>Результаты</button>
+        <button type="button" data-view="saved-view">Сохранённое <span id="saved-count" hidden></span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell" id="main" tabindex="-1">
+    <section class="view" id="questionnaire-view" aria-labelledby="questionnaire-heading">
+      <div class="page-intro">
+        <h1 id="questionnaire-heading" tabindex="-1">Какое направление<br class="wide-break"> вам ближе?</h1>
+        <p>Оцените свои интересы, чтобы найти направления, которые стоит изучить подробнее.</p>
+      </div>
+
+      <div class="questionnaire-grid">
+        <form class="surface questionnaire" id="questionnaire" aria-labelledby="interests-heading">
+          <div class="form-intro">
+            <h2 id="interests-heading">Оцените интересы</h2>
+            <p id="rating-scale">От 0 — совсем не интересно, до 4 — очень интересно.</p>
+          </div>
+          <div id="interests"></div>
+          <p class="form-error" id="questionnaire-error" tabindex="-1" hidden>Выберите хотя бы одну оценку выше нуля.</p>
+          <div class="actions form-actions">
+            <button type="submit" class="button button-main">Подобрать направления</button>
+            <button type="button" class="button button-quiet" id="fill-example">Заполнить пример</button>
+          </div>
+        </form>
+
+        <aside class="catalog" aria-labelledby="catalog-heading">
+          <h2 id="catalog-heading">Что можно сравнить</h2>
+          <p>Четыре профиля с разными задачами и акцентами в обучении.</p>
+          <ul class="catalog-list" id="catalog-list"></ul>
+          <p class="catalog-note">Результаты помогут сузить выбор. Учебные планы и условия поступления стоит уточнять в университете.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="results-view" aria-labelledby="results-heading" hidden>
+      <div class="page-intro page-intro-compact">
+        <div>
+          <h1 id="results-heading" tabindex="-1">Результаты подбора</h1>
+          <p>Степень совпадения рассчитана по вашим оценкам интересов.</p>
+        </div>
+        <button type="button" class="button button-quiet" data-view="questionnaire-view">Изменить ответы</button>
+      </div>
+      <section class="featured" id="featured" aria-label="Наибольшее совпадение"></section>
+      <section class="results" aria-labelledby="ranking-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="ranking-heading">Рейтинг направлений</h2>
+            <p>Выберите два направления, чтобы поставить их рядом.</p>
+          </div>
+          <label class="filter-label">
+            <span>Совпадение</span>
+            <select id="minimum-match">
+              <option value="0">Любое</option>
+              <option value="70">От 70 %</option>
+              <option value="80">От 80 %</option>
+              <option value="90">От 90 %</option>
+              <option value="95">От 95 %</option>
+              <option value="100">100 %</option>
+            </select>
+          </label>
+        </div>
+        <ol class="ranking-list" id="ranking"></ol>
+        <section class="surface empty-state" id="no-results" hidden>
+          <h3>Совпадений нет</h3>
+          <p>Снизьте порог, чтобы увидеть больше направлений.</p>
+          <button type="button" class="button button-quiet" id="reset-filter">Показать все</button>
+        </section>
+        <div class="comparison-bar" id="comparison-bar" hidden>
+          <p id="selection-summary"></p>
+          <div class="actions">
+            <button type="button" class="button button-main" id="start-comparison" disabled>Сравнить направления</button>
+            <button type="button" class="button button-quiet" id="clear-comparison">Снять выбор</button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="saved-view" aria-labelledby="saved-heading" hidden>
+      <div class="page-intro page-intro-compact">
+        <div>
+          <h1 id="saved-heading" tabindex="-1">Сохранённые направления</h1>
+          <p id="saved-intro">Сюда можно добавить профили, к которым хочется вернуться.</p>
+        </div>
+        <button type="button" class="button button-quiet" id="return-to-results">Перейти к подбору</button>
+      </div>
+      <ul class="ranking-list" id="saved-list"></ul>
+      <div class="surface empty-state" id="no-saved">
+        <h2>Пока ничего не сохранено</h2>
+        <p>Откройте карточку подходящего профиля и нажмите «Сохранить».</p>
+      </div>
+    </section>
+    <p class="visually-hidden" id="announcement" role="status"></p>
+  </main>
+
+  <dialog id="detail-dialog" aria-labelledby="detail-heading">
+    <div class="dialog-body">
+      <button type="button" class="button button-quiet dialog-close" autofocus>Закрыть</button>
+      <div id="detail-content"></div>
+    </div>
+  </dialog>
+  <dialog id="comparison-dialog" aria-labelledby="compare-heading">
+    <div class="dialog-body">
+      <button type="button" class="button button-quiet dialog-close" autofocus>Закрыть</button>
+      <h2 id="compare-heading">Сравнение направлений</h2>
+      <p class="muted">Сопоставьте задачи, содержание обучения и вклад ваших интересов.</p>
+      <div class="comparison-grid" id="comparison-content"></div>
+    </div>
+  </dialog>
+  <noscript><p class="shell">Для расчёта совпадений понадобится JavaScript.</p></noscript>
 </body>
 </html>
